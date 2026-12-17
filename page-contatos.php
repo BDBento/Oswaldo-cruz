@@ -71,9 +71,16 @@ get_header(); ?>
                 <p>Envie suas dúvidas, elogios e/ou reclamações que teremos imenso prazer em atendê-los!</p>
 
 
-                <?php if (isset($_GET['enviado']) && $_GET['enviado'] === 'sucesso') : ?>
+                <?php
+                $status_envio = isset($_GET['enviado']) ? sanitize_key(wp_unslash($_GET['enviado'])) : '';
+                if ('sucesso' === $status_envio) :
+                ?>
                     <div class="contatos-form-sucesso" id="contatos-form-sucesso">
                         Mensagem enviada com sucesso. Em breve entraremos em contato.
+                    </div>
+                <?php elseif ('erro' === $status_envio) : ?>
+                    <div class="contatos-form-erro" id="contatos-form-sucesso" role="alert">
+                        Não foi possível enviar a mensagem. Tente novamente mais tarde.
                     </div>
                 <?php endif; ?>
 

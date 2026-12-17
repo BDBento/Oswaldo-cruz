@@ -209,8 +209,13 @@
                     <div class="card-duvida" id="duvida-home">
                         <h2>Dúvida? Envie-nos um e-mail.</h2>
 
-                        <?php if (isset($_GET['duvida']) && $_GET['duvida'] === 'sucesso') : ?>
+                        <?php
+                        $status_duvida = isset($_GET['duvida']) ? sanitize_key(wp_unslash($_GET['duvida'])) : '';
+                        if ('sucesso' === $status_duvida) :
+                        ?>
                             <div class="form-sucesso">Mensagem enviada com sucesso.</div>
+                        <?php elseif ('erro' === $status_duvida) : ?>
+                            <div class="form-erro" role="alert">Não foi possível enviar a mensagem. Tente novamente mais tarde.</div>
                         <?php endif; ?>
 
                         <form class="form form-duvida"
