@@ -1300,7 +1300,10 @@ p {
   text-decoration: none;
 }
 
-.menu-principal .menu-nav li a:hover{ text-decoration: underline; }
+.menu-principal .menu-nav li a:hover{
+  color: #9A3156;
+  text-decoration: none;
+}
 
 /* ===== Botão hamburguer (desktop some) ===== */
 .menu-toggle{ display: none; }
