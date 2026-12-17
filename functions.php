@@ -72,6 +72,74 @@ function oswaldocruz_scripts()
 }
 add_action('wp_enqueue_scripts', 'oswaldocruz_scripts');
 
+/**
+ * Identifica o item Convênios do menu principal.
+ *
+ * @param WP_Post $item Item do menu.
+ * @return bool
+ */
+function oswaldocruz_is_convenios_menu_item($item)
+{
+  return isset($item->title)
+    && 'convenios' === sanitize_title(wp_strip_all_tags($item->title));
+}
+
+/**
+ * Faz o item Convênios apontar para a seção correspondente da página inicial.
+ *
+ * @param array   $atts Atributos do link.
+ * @param WP_Post $item Item do menu.
+ * @param object  $args Argumentos do menu.
+ * @return array
+ */
+function oswaldocruz_convenios_menu_link($atts, $item, $args)
+{
+  if (
+    empty($args->theme_location)
+    || 'menu-principal' !== $args->theme_location
+    || ! oswaldocruz_is_convenios_menu_item($item)
+  ) {
+    return $atts;
+  }
+
+  $atts['href'] = is_front_page() ? '#convenios' : home_url('/#convenios');
+  unset($atts['aria-current']);
+
+  return $atts;
+}
+add_filter('nav_menu_link_attributes', 'oswaldocruz_convenios_menu_link', 10, 3);
+
+/**
+ * Impede que a seção Convênios seja marcada como outra página atual da Home.
+ *
+ * @param string[] $classes Classes do item do menu.
+ * @param WP_Post  $item Item do menu.
+ * @param object   $args Argumentos do menu.
+ * @return string[]
+ */
+function oswaldocruz_convenios_menu_classes($classes, $item, $args)
+{
+  if (
+    empty($args->theme_location)
+    || 'menu-principal' !== $args->theme_location
+    || ! oswaldocruz_is_convenios_menu_item($item)
+  ) {
+    return $classes;
+  }
+
+  $current_classes = array(
+    'current-menu-item',
+    'current_page_item',
+    'current-menu-ancestor',
+    'current_page_ancestor',
+    'current-menu-parent',
+    'current_page_parent',
+  );
+
+  return array_values(array_diff($classes, $current_classes));
+}
+add_filter('nav_menu_css_class', 'oswaldocruz_convenios_menu_classes', 10, 3);
+
 /* =========================
    Admin bar (opcional)
 ========================= */

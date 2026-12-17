@@ -131,7 +131,7 @@
             </div>
         </div>
     </section>
-    <section class="convenios">
+    <section id="convenios" class="convenios">
         <div class="container">
             <div class="convenios-content convenios-image-slider is-marquee">
                 <h1>Convênios atendidos pelo laboratorio</h1>
