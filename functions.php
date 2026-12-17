@@ -4,7 +4,9 @@
  * Funções do tema Oswaldo Cruz
  */
 
-if (! defined('ABSPATH')) exit;
+if (! defined('ABSPATH')) {
+  exit;
+}
 
 /* =========================
    Setup do tema
@@ -32,6 +34,8 @@ add_action('after_setup_theme', 'oswaldocruz_setup');
 ========================= */
 function oswaldocruz_scripts()
 {
+  $theme_version = wp_get_theme()->get('Version');
+
 
   // Bootstrap 5.3 (CDN)
   wp_enqueue_style(
@@ -42,11 +46,11 @@ function oswaldocruz_scripts()
   );
 
   // CSS do tema
-  wp_enqueue_style('oswaldocruz-style', get_stylesheet_uri(), array('bootstrap'), null);
-  wp_enqueue_style('oswaldocruz-fonts', get_template_directory_uri() . '/assets/fonts.css', array(), null);
-  wp_enqueue_style('oswaldocruz-header', get_template_directory_uri() . '/assets/css/header.css', array(), null);
-  wp_enqueue_style('oswaldocruz-footer', get_template_directory_uri() . '/assets/css/footer.css', array(), null);
-  wp_enqueue_style('oswaldocruz-main', get_template_directory_uri() . '/assets/css/main.css', array(), null);
+  wp_enqueue_style('oswaldocruz-style', get_stylesheet_uri(), array('bootstrap'), $theme_version);
+  wp_enqueue_style('oswaldocruz-fonts', get_theme_file_uri('/assets/css/fonts.css'), array(), filemtime(get_theme_file_path('/assets/css/fonts.css')));
+  wp_enqueue_style('oswaldocruz-header', get_theme_file_uri('/assets/css/header.css'), array('oswaldocruz-fonts'), filemtime(get_theme_file_path('/assets/css/header.css')));
+  wp_enqueue_style('oswaldocruz-footer', get_theme_file_uri('/assets/css/footer.css'), array('oswaldocruz-fonts'), filemtime(get_theme_file_path('/assets/css/footer.css')));
+  wp_enqueue_style('oswaldocruz-main', get_theme_file_uri('/assets/css/main.css'), array('oswaldocruz-fonts'), filemtime(get_theme_file_path('/assets/css/main.css')));
 
   // Bootstrap JS (bundle com Popper)
   wp_enqueue_script(
@@ -60,9 +64,9 @@ function oswaldocruz_scripts()
   // JS do tema (sem jQuery)
   wp_enqueue_script(
     'oswaldocruz-main',
-    get_template_directory_uri() . '/assets/js/main.js',
+    get_theme_file_uri('/assets/js/main.js'),
     array('bootstrap'),
-    filemtime(get_template_directory() . '/assets/js/main.js'),
+    filemtime(get_theme_file_path('/assets/js/main.js')),
     true
   );
 }
@@ -85,22 +89,23 @@ add_action('init', function () {
 add_action('admin_post_nopriv_fale_conosco_enviar', 'handle_fale_conosco');
 add_action('admin_post_fale_conosco_enviar', 'handle_fale_conosco');
 
-function handle_fale_conosco() {
+function handle_fale_conosco()
+{
+  $nonce = isset($_POST['fale_conosco_nonce_field'])
+    ? sanitize_text_field(wp_unslash($_POST['fale_conosco_nonce_field']))
+    : '';
 
   // Segurança (nonce)
-  if (
-    ! isset($_POST['fale_conosco_nonce_field']) ||
-    ! wp_verify_nonce($_POST['fale_conosco_nonce_field'], 'fale_conosco_nonce')
-  ) {
+  if (! wp_verify_nonce($nonce, 'fale_conosco_nonce')) {
     wp_die('Falha de segurança.');
   }
 
   // Sanitização
-  $nome     = sanitize_text_field($_POST['nome'] ?? '');
-  $email    = sanitize_email($_POST['email'] ?? '');
-  $mensagem = sanitize_textarea_field($_POST['mensagem'] ?? '');
+  $nome     = isset($_POST['nome']) ? sanitize_text_field(wp_unslash($_POST['nome'])) : '';
+  $email    = isset($_POST['email']) ? sanitize_email(wp_unslash($_POST['email'])) : '';
+  $mensagem = isset($_POST['mensagem']) ? sanitize_textarea_field(wp_unslash($_POST['mensagem'])) : '';
 
-  if ( empty($nome) || empty($email) || empty($mensagem) ) {
+  if (empty($nome) || ! is_email($email) || empty($mensagem)) {
     wp_die('Todos os campos são obrigatórios.');
   }
 
@@ -121,18 +126,18 @@ function handle_fale_conosco() {
   );
 
   // Envio
-  wp_mail($to, $subject, $body, $headers);
+  $sent = wp_mail($to, $subject, $body, $headers);
 
   // Redirect com âncora (não sobe a página)
   $ref = wp_get_referer();
-  if ( ! $ref ) {
+  if (! $ref) {
     $ref = home_url('/');
   }
 
-  $url = add_query_arg('enviado', 'sucesso', $ref);
+  $url = add_query_arg('enviado', $sent ? 'sucesso' : 'erro', $ref);
   $url .= '#contatos-form-sucesso';
 
-  wp_redirect( $url );
+  wp_safe_redirect($url);
   exit;
 }
 
@@ -146,18 +151,18 @@ add_action('admin_post_duvida_home_enviar', 'handle_duvida_home');
 
 function handle_duvida_home()
 {
+  $nonce = isset($_POST['duvida_home_nonce_field'])
+    ? sanitize_text_field(wp_unslash($_POST['duvida_home_nonce_field']))
+    : '';
 
-  if (
-    ! isset($_POST['duvida_home_nonce_field']) ||
-    ! wp_verify_nonce($_POST['duvida_home_nonce_field'], 'duvida_home_nonce')
-  ) {
+  if (! wp_verify_nonce($nonce, 'duvida_home_nonce')) {
     wp_die('Falha de segurança.');
   }
 
-  $email    = sanitize_email($_POST['email'] ?? '');
-  $mensagem = sanitize_textarea_field($_POST['mensagem'] ?? '');
+  $email    = isset($_POST['email']) ? sanitize_email(wp_unslash($_POST['email'])) : '';
+  $mensagem = isset($_POST['mensagem']) ? sanitize_textarea_field(wp_unslash($_POST['mensagem'])) : '';
 
-  if (empty($email) || empty($mensagem)) {
+  if (! is_email($email) || empty($mensagem)) {
     wp_die('Todos os campos são obrigatórios.');
   }
 
@@ -178,16 +183,18 @@ function handle_duvida_home()
     'Reply-To: <' . $email . '>',
   );
 
-  wp_mail($to, $subject, $body, $headers);
+  $sent = wp_mail($to, $subject, $body, $headers);
 
   $ref = wp_get_referer();
-  if (! $ref) $ref = home_url('/');
+  if (! $ref) {
+    $ref = home_url('/');
+  }
 
-  $url = add_query_arg('duvida', 'sucesso', $ref);
+  $url = add_query_arg('duvida', $sent ? 'sucesso' : 'erro', $ref);
 
   // garante que volta para o formulário (âncora)
   $url .= '#duvida-home';
 
-  wp_redirect($url);
+  wp_safe_redirect($url);
   exit;
 }

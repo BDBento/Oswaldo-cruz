@@ -15,7 +15,7 @@ get_header(); ?>
 <main>
     <section class="contatos-section-cabecario">
         <div class="container">
-            <h1>Contato</span></h1>
+            <h1>Contato</h1>
         </div>
     </section>
 

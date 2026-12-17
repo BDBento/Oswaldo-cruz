@@ -1,7 +1,7 @@
 # Oswaldo Cruz – Tema WordPress Institucional
 
 ![WordPress](https://img.shields.io/badge/WordPress-Compatible-blue)
-![PHP](https://img.shields.io/badge/PHP-7.4%2B-purple)
+![PHP](https://img.shields.io/badge/PHP-8.3--8.6-purple)
 ![License](https://img.shields.io/badge/license-GPLv2-green)
 
 Tema WordPress desenvolvido para o portal institucional **Oswaldo Cruz**, voltado para apresentação de serviços laboratoriais, convênios médicos, exames e informações institucionais.
@@ -87,9 +87,9 @@ Ative o tema Oswaldo Cruz.
 
 📋 Requisitos
 
-WordPress 5.x ou superior
+WordPress 7.2 ou superior
 
-PHP 7.4 ou superior
+PHP 8.3 a 8.6
 
 Servidor Apache ou Nginx
 

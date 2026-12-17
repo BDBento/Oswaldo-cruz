@@ -1,6 +1,4 @@
-<?php get_header() ?>
-
-<body>
+<?php get_header(); ?>
 
     <section class="banner-slider">
         <div class="container">
@@ -235,5 +233,4 @@
             </div>
         </div>
     </section>
-</body>
-<?php get_footer() ?>
+<?php get_footer(); ?>

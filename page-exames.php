@@ -11,7 +11,7 @@
  * 
  */
 get_header(); ?>
-<main></main>
+<main>
 <section class="exames-section-cabecario">
     <div class="container">
         <h1>Tipos de exames oferecidos no Laboratório <span>Oswaldo Cruz.</span></h1>
